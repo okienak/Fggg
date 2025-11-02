@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKIENAK | Catatan Optimal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------------------------------------------------- */
+/* CSS Optimal (Font, Warna Ungu, Desain Halus) */
+/* ---------------------------------------------------- */
+:root {
+    --primary-color: #7A00FF; /* Ungu */
+    --primary-light: #F0E6FF; 
+    --background-color: #F5F7FA;
+    --text-color: #333;
+    --error-color: #FF4D4F;
+    --success-color: #28a745;
+    --shadow-color: rgba(0, 0, 0, 0.08); 
+}
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Poppins', sans-serif; 
+}
+html, body { 
+    min-height: 100%; 
+    background: var(--background-color); 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    padding: 20px 0;
+}
+.container { 
+    width: 95%; 
+    max-width: 500px; 
+    background: #fff; 
+    border-radius: 16px; 
+    padding: 2rem; 
+    box-shadow: 0 8px 30px var(--shadow-color); 
+    margin-bottom: 20px;
+}
+h1 { 
+    text-align: center; 
+    color: var(--primary-color); 
+    margin-bottom: 1.5rem; 
+    font-weight: 700; /* Tebal */
+}
+input, textarea, button, .tab button { 
+    width: 100%; 
+    border-radius: 10px; 
+    border: 1px solid #e0e0e0;
+    padding: 0.8rem; 
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    font-weight: 500; /* Font yang menyatu: Semua input/tombol standar 500 */
+    transition: all 0.2s ease;
+}
+input:focus, textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px var(--primary-light);
+}
+button { 
+    background: var(--primary-color); 
+    color: #fff; 
+    cursor: pointer; 
+    border: none;
+    font-weight: 600; /* Tombol utama lebih tebal */
+}
+button:hover { 
+    filter: brightness(1.1); 
+    transform: translateY(-1px);
+}
+.tab { 
+    display: flex; 
+    margin-bottom: 1.5rem; 
+    border-radius: 12px;
+    background: var(--primary-light);
+    padding: 5px;
+}
+.tab button { 
+    flex: 1; 
+    margin: 0;
+    background: transparent;
+    color: var(--primary-color);
+    border: none;
+    padding: 0.7rem;
+    border-radius: 8px;
+    font-weight: 600;
+}
+.active-tab { 
+    background: var(--primary-color) !important; 
+    color: #fff !important; 
+    font-weight: 700 !important;
+}
+.hidden { 
+    display: none !important; 
+}
+.note-card { 
+    background: var(--primary-light); 
+    border-radius: 10px; 
+    padding: 1rem; 
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.note-card p {
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: pre-wrap; 
+    word-wrap: break-word;
+    margin-bottom: 0.75rem;
+}
+/* Styling untuk Edit Mode */
+.note-card.editing textarea {
+    min-height: 80px;
+    margin-bottom: 0.5rem;
+    border-color: var(--primary-color);
+}
+
+.note-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.note-actions button, .note-actions a {
+    width: auto;
+    padding: 0.5rem 0.9rem;
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    font-weight: 500;
+}
+.btn-delete { background: var(--error-color); }
+.btn-delete:hover { background: #c93030; }
+.btn-edit { background: #3498db; }
+.btn-edit:hover { background: #2980b9; }
+.btn-save { background: var(--success-color); }
+.btn-save:hover { background: #1f8737; }
+.btn-cancel { background: #bdc3c7; color: #333; }
+.btn-cancel:hover { background: #a5acb0; }
+
+a { 
+    color: var(--primary-color); 
+    text-decoration: none;
+    font-weight: 500;
+}
+footer {
+    text-align: center;
+    color: #888;
+    margin-top: 30px;
+    font-size: 0.9rem;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="auth-container">
+    <h1>🔑 OKIENAK</h1>
+    <div class="tab">
+        <button id="login-tab" class="active-tab">Masuk</button>
+        <button id="register-tab">Daftar</button>
+    </div>
+    <div id="login-form">
+        <input id="login-email" type="text" placeholder="Email (Gunakan Apapun)">
+        <input id="login-password" type="password" placeholder="Password">
+        <button id="login-btn">Masuk</button>
+    </div>
+    <div id="register-form" class="hidden">
+        <input id="reg-email" type="text" placeholder="Email (Gunakan Apapun)">
+        <input id="reg-password" type="password" placeholder="Password (Min. 3 karakter)">
+        <button id="register-btn">Daftar Akun</button>
+    </div>
+</div>
+
+<div class="container hidden" id="note-container">
+    <h1>📝 Catatan Saya</h1>
+    <p style="font-size:1.1rem; margin-bottom:1rem; font-weight: 500;">
+        Halo, <strong id="user-name" style="color:var(--primary-color); font-weight: 700;"></strong>
+    </p>
+    
+    <textarea id="note-input" placeholder="Tulis catatan baru di sini..."></textarea>
+    <button id="add-note-btn">Tambah Catatan</button>
+    
+    <div id="notes-list" style="margin-top: 1rem;"></div>
+    
+    <button id="logout-btn" class="btn-delete" style="margin-top: 1rem;">Keluar</button>
+</div>
+
+<footer>
+    © 2024 OKIENAK | Kontak: <a href="mailto:cidmomo19@gmail.com">cidmomo19@gmail.com</a>
+</footer>
+
+<script>
+// Deklarasi Variabel DOM
+const D = {
+    authContainer: document.getElementById("auth-container"),
+    noteContainer: document.getElementById("note-container"),
+    loginTab: document.getElementById("login-tab"),
+    registerTab: document.getElementById("register-tab"),
+    loginEmail: document.getElementById("login-email"),
+    loginPassword: document.getElementById("login-password"),
+    loginBtn: document.getElementById("login-btn"),
+    regEmail: document.getElementById("reg-email"),
+    regPassword: document.getElementById("reg-password"),
+    registerBtn: document.getElementById("register-btn"),
+    userName: document.getElementById("user-name"),
+    noteInput: document.getElementById("note-input"),
+    addNoteBtn: document.getElementById("add-note-btn"),
+    notesList: document.getElementById("notes-list"),
+    logoutBtn: document.getElementById("logout-btn"),
+    loginForm: document.getElementById("login-form"),
+    registerForm: document.getElementById("register-form")
+};
+
+// Helper Functions
+const getUsers = () => JSON.parse(localStorage.getItem("users") || "{}");
+const saveUsers = (users) => localStorage.setItem("users", JSON.stringify(users));
+const getLoggedInUserEmail = () => localStorage.getItem("loggedIn");
+
+// ==== Tab Switching ====
+D.loginTab.addEventListener("click",()=>{
+    D.loginTab.classList.add("active-tab");
+    D.registerTab.classList.remove("active-tab");
+    D.loginForm.classList.remove("hidden");
+    D.registerForm.classList.add("hidden");
+});
+D.registerTab.addEventListener("click",()=>{
+    D.registerTab.classList.add("active-tab");
+    D.loginTab.classList.remove("active-tab");
+    D.registerForm.classList.remove("hidden");
+    D.loginForm.classList.add("hidden");
+});
+
+// ==== REGISTER ====
+D.registerBtn.addEventListener("click",()=>{
+    const email = D.regEmail.value.trim();
+    const pass = D.regPassword.value.trim();
+    
+    if(!email || !pass) return alert("Isi email & password!");
+    if(pass.length < 3) return alert("Password minimal 3 karakter!");
+    
+    let users = getUsers();
+    if(users[email]) return alert("Email sudah terdaftar!");
+    
+    users[email] = {password:pass, notes:[]}; 
+    saveUsers(users);
+
+    alert("Daftar berhasil! Silakan masuk.");
+    D.regEmail.value=""; D.regPassword.value="";
+    D.loginTab.click();
+});
+
+// ==== LOGIN ====
+D.loginBtn.addEventListener("click",()=>{
+    const email = D.loginEmail.value.trim();
+    const pass = D.loginPassword.value.trim();
+    let users = getUsers();
+    
+    if(users[email] && users[email].password===pass){
+        localStorage.setItem("loggedIn", email);
+        showNotesPage(email);
+        D.loginEmail.value=""; D.loginPassword.value="";
+    } else {
+        alert("Email atau password salah!");
+    }
+});
+
+// ==== LOGOUT ====
+D.logoutBtn.addEventListener("click",()=>{
+    if(confirm("Anda yakin ingin keluar?")){
+        localStorage.removeItem("loggedIn");
+        location.reload();
+    }
+});
+
+// ==== SHOW NOTES PAGE ====
+function showNotesPage(email){
+    D.authContainer.classList.add("hidden");
+    D.noteContainer.classList.remove("hidden");
+    D.userName.textContent = email.split('@')[0]; 
+    renderNotes();
+}
+
+// ==== ADD NOTE ====
+D.addNoteBtn.addEventListener("click",()=>{
+    const text = D.noteInput.value.trim();
+    if(!text) return alert("Tulis catatan dulu!");
+    
+    const email = getLoggedInUserEmail();
+    let users = getUsers();
+    
+    users[email].notes.unshift(text);
+    saveUsers(users);
+    D.noteInput.value="";
+    renderNotes();
+});
+
+// ==== DELETE NOTE ====
+function deleteNote(index){
+    if(!confirm("Anda yakin ingin menghapus catatan ini?")) return;
+    const email = getLoggedInUserEmail();
+    let users = getUsers();
+    users[email].notes.splice(index, 1); 
+    saveUsers(users);
+    renderNotes();
+}
+
+// ==== UPDATE NOTE (Fitur Bermanfaat) ====
+function updateNote(index, newText){
+    const email = getLoggedInUserEmail();
+    let users = getUsers();
+    users[email].notes[index] = newText;
+    saveUsers(users);
+    renderNotes(); 
+    alert("Catatan berhasil diperbarui!");
+}
+
+function startEdit(index) {
+    const card = document.querySelector(`.note-card[data-index="${index}"]`);
+    const noteContent = card.querySelector('.note-content');
+    const noteText = getUsers()[getLoggedInUserEmail()].notes[index];
+
+    card.classList.add('editing');
+    
+    noteContent.innerHTML = `<textarea class="edit-textarea">${noteText}</textarea>`;
+    
+    card.querySelector('.note-actions').innerHTML = `
+        <button class="btn-save" data-index="${index}">Simpan</button>
+        <button class="btn-cancel" data-index="${index}">Batal</button>
+    `;
+    
+    const textarea = card.querySelector('.edit-textarea');
+    textarea.focus();
+    
+    card.querySelector('.btn-save').addEventListener('click', (e) => {
+        const newText = textarea.value.trim();
+        if (!newText) {
+            alert("Catatan tidak boleh kosong!");
+            return;
+        }
+        updateNote(e.target.dataset.index, newText);
+    });
+
+    card.querySelector('.btn-cancel').addEventListener('click', () => {
+        renderNotes(); // Render ulang untuk membatalkan edit
+    });
+}
+
+
+// ==== RENDER NOTES ====
+function renderNotes(){
+    D.notesList.innerHTML="";
+    const email = getLoggedInUserEmail();
+    let users = getUsers();
+    if(!users[email]) return;
+    let notes = users[email].notes;
+
+    notes.forEach((note,i)=>{
+        const div = document.createElement("div");
+        div.className="note-card";
+        div.setAttribute('data-index', i); 
+        
+        div.innerHTML=`
+            <p class="note-content">${linkify(note)}</p>
+            <div class="note-actions">
+                <button class="btn-edit" data-index="${i}">Edit</button>
+                <a href="?note=${email}-${i}" target="_blank" style="background:#5a67d8; color:white; padding:0.5rem 0.9rem; border-radius:6px; font-weight:500;">Bagikan (URL)</a>
+                <button class="btn-delete" data-index="${i}">Hapus</button>
+            </div>
+        `;
+        D.notesList.appendChild(div);
+    });
+
+    D.notesList.querySelectorAll(".btn-delete").forEach(btn => {
+        btn.addEventListener("click", (e) => deleteNote(e.target.dataset.index));
+    });
+    
+    D.notesList.querySelectorAll(".btn-edit").forEach(btn => {
+        btn.addEventListener("click", (e) => startEdit(e.target.dataset.index));
+    });
+
+    if(notes.length === 0) {
+        D.notesList.innerHTML = `<p style="text-align:center; color:#888;">Belum ada catatan.</p>`;
+    }
+}
+
+// Fungsi untuk membuat teks URL menjadi clickable
+function linkify(text){
+    const urlPattern = /(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/ig;
+    return text.replace(urlPattern, '<a href="$1" target="_blank">$1</a>');
+}
+
+// ==== AUTO LOGIN & PUBLIC SHARE VIEW ====
+window.addEventListener("load",()=>{
+    const logged = getLoggedInUserEmail();
+    const params = new URLSearchParams(window.location.search);
+    const noteParam = params.get("note");
+    
+    if(noteParam){
+        const [email,index] = noteParam.split("-");
+        let users = getUsers();
+        
+        if(users[email] && users[email].notes[index]){
+            D.authContainer.classList.add("hidden");
+            D.noteContainer.classList.remove("hidden");
+            D.userName.textContent = "Publik"; 
+            
+            D.notesList.innerHTML=`
+                <h2 style="color:var(--primary-color); margin-bottom:1rem; text-align:center;">Catatan yang Dibagikan</h2>
+                <div class="note-card">
+                    <p>${linkify(users[email].notes[index])}</p>
+                </div>
+            `;
+            
+            document.querySelector('.container h1').textContent = "Catatan Publik";
+            document.querySelector('.container p').style.display = "none";
+            D.noteInput.style.display="none";
+            D.addNoteBtn.style.display="none";
+            D.logoutBtn.style.display="none";
+        } else {
+            D.authContainer.classList.remove("hidden");
+        }
+    } 
+    else if(logged) {
+        showNotesPage(logged);
+    } 
+    else {
+        D.authContainer.classList.remove("hidden");
+    }
+});
+</script>
+
+</body>
+</html>
